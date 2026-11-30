@@ -12,11 +12,13 @@ import {
   Check,
   ListChecks,
   ListX,
+  Route,
   Shuffle,
   Worm,
 } from "lucide-react";
 import { GameMark } from "@/components/game-mark";
 import { GameObjective } from "@/components/game-objective";
+import { MazeGame } from "@/components/maze-game";
 import { WormGame } from "@/components/worm-game";
 import { SiteIntro } from "@/components/site-intro";
 import { AUTHOR, REPO_URL } from "@/lib/site";
@@ -83,13 +85,13 @@ function DesktopGame() {
     "playing",
   );
   const [landing, setLanding] = useState(true);
-  const [wormGame, setWormGame] = useState(false);
-  const wormGameRef = useRef(wormGame);
+  const [arcade, setArcade] = useState<"worm" | "maze" | null>(null);
+  const arcadeRef = useRef(arcade);
   useLayoutEffect(() => {
-    wormGameRef.current = wormGame;
-  }, [wormGame]);
-  const closeWormGame = useCallback(() => {
-    setWormGame(false);
+    arcadeRef.current = arcade;
+  }, [arcade]);
+  const closeArcade = useCallback(() => {
+    setArcade(null);
     requestAnimationFrame(() =>
       document.getElementById(`landing-practice-${SKILLS[0]}`)?.focus(),
     );
@@ -635,7 +637,7 @@ function DesktopGame() {
   useEffect(() => {
     const consumed = new Set<string>();
     const onKey = (event: KeyboardEvent) => {
-      if (wormGameRef.current) return;
+      if (arcadeRef.current) return;
       const consume = () => {
         event.preventDefault();
         event.stopImmediatePropagation();
@@ -809,10 +811,14 @@ function DesktopGame() {
       window.removeEventListener("blur", onBlur);
     };
   }, []);
-  if (wormGame)
+  if (arcade)
     return (
       <div className={`app-shell theme-${state?.settings.theme ?? "ink"}`}>
-        <WormGame onExit={closeWormGame} />
+        {arcade === "worm" ? (
+          <WormGame onExit={closeArcade} />
+        ) : (
+          <MazeGame onExit={closeArcade} />
+        )}
       </div>
     );
   if (landing)
@@ -835,10 +841,19 @@ function DesktopGame() {
                 className="text-button selection-game-button"
                 aria-label="Play Worm"
                 title="Play Worm"
-                onClick={() => setWormGame(true)}
+                onClick={() => setArcade("worm")}
               >
                 <Worm size={17} />
                 <span>Worm</span>
+              </button>
+              <button
+                className="text-button selection-game-button"
+                aria-label="Play Maze"
+                title="Play Maze"
+                onClick={() => setArcade("maze")}
+              >
+                <Route size={17} />
+                <span>Maze</span>
               </button>
               <button
                 className="text-button selection-icon-button"
